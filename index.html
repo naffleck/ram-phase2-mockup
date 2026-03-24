@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAM Phase II — Access Provisioning Mockup</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f7f7f5;--bg3:#f0efe9;
+  --text:#1a1a18;--text2:#595955;--text3:#888880;
+  --border:#e0dfd8;--border2:#c8c7bf;
+  --blue:#185FA5;--blue-bg:#E6F1FB;--blue-bd:#B5D4F4;--blue-dk:#0C447C;
+  --green-bg:#EAF3DE;--green-bd:#C0DD97;--green-dk:#3B6D11;
+  --amber-bg:#FAEEDA;--amber-bd:#FAC775;--amber-dk:#633806;
+  --red-bg:#FCEBEB;--red-bd:#F7C1C1;--red-dk:#7B0000;
+  --teal-bg:#E1F5EE;--teal-dk:#0F6E56;
+  --radius:8px;--radius-lg:12px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:var(--text);background:var(--bg3);line-height:1.5}
+a{color:var(--blue);text-decoration:none}
+
+/* ── SHELL ── */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:220px;flex-shrink:0;background:var(--bg);border-right:0.5px solid var(--border);padding:0;display:flex;flex-direction:column}
+.sidebar-logo{padding:16px 18px 12px;border-bottom:0.5px solid var(--border)}
+.sidebar-logo .logo-title{font-size:13px;font-weight:600;color:var(--text);letter-spacing:.02em}
+.sidebar-logo .logo-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.nav-section{padding:14px 12px 6px;font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 14px;font-size:13px;color:var(--text2);cursor:pointer;border-radius:6px;margin:1px 6px;transition:all .12s}
+.nav-item:hover{background:var(--bg2);color:var(--text)}
+.nav-item.active{background:var(--blue-bg);color:var(--blue);font-weight:500}
+.nav-item .ni{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:10px;background:var(--blue);color:#fff;border-radius:10px;padding:1px 6px;min-width:18px;text-align:center}
+.sidebar-footer{margin-top:auto;padding:12px 14px;border-top:0.5px solid var(--border);font-size:11px;color:var(--text3)}
+.sidebar-footer strong{display:block;color:var(--text2);font-size:12px}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:52px;background:var(--bg);border-bottom:0.5px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0}
+.topbar-title{font-size:15px;font-weight:500;color:var(--text)}
+.topbar-sub{font-size:12px;color:var(--text3)}
+.topbar-actions{margin-left:auto;display:flex;gap:8px}
+.content{flex:1;padding:24px;overflow-y:auto}
+
+/* ── SCREEN VISIBILITY ── */
+.screen{display:none}
+.screen.active{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:20px 22px;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.card-sub{font-size:12px;color:var(--text3);margin-bottom:16px}
+.section-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);transition:all .12s}
+.btn:hover{background:var(--bg2)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-primary:hover{background:var(--blue-dk)}
+.btn-danger{background:var(--red-bg);color:var(--red-dk);border-color:var(--red-bd)}
+.btn-danger:hover{background:#F7C1C1}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-link{border:none;background:none;color:var(--blue);font-size:12px;padding:4px 0;cursor:pointer}
+
+/* ── FORMS ── */
+.field-row{margin-bottom:14px}
+.field-label{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px;display:block}
+input[type=text],select,textarea{width:100%;padding:8px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);font-size:13px;font-family:inherit;color:var(--text);background:var(--bg);transition:border-color .12s;outline:none}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:72px}
+
+/* ── STEPPER ── */
+.stepper{display:flex;align-items:center;margin-bottom:20px}
+.step-item{display:flex;align-items:center;gap:8px;flex:1}
+.step-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;border:1.5px solid var(--border2)}
+.step-dot.done{background:var(--blue);color:#fff;border-color:var(--blue)}
+.step-dot.active{background:var(--bg);color:var(--blue);border-color:var(--blue)}
+.step-dot.todo{background:var(--bg2);color:var(--text3);border-color:var(--border)}
+.step-lbl{font-size:12px;color:var(--text3)}
+.step-lbl.active{color:var(--blue);font-weight:500}
+.step-lbl.done{color:var(--text2)}
+.step-line{flex:1;height:1px;background:var(--border);margin:0 6px}
+
+/* ── GRID HELPERS ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.flex{display:flex;align-items:center;gap:8px}
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+
+/* ── PERSONA CARDS ── */
+.persona-card{border:0.5px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:all .12s;background:var(--bg)}
+.persona-card:hover{border-color:var(--border2);background:var(--bg2)}
+.persona-card.sel{border:1.5px solid var(--blue);background:var(--blue-bg)}
+.persona-card.sel .pcode{color:var(--blue-dk)}
+.pcode{font-size:10px;font-weight:600;color:var(--blue);margin-bottom:3px;font-family:monospace}
+.pname{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px}
+.pdesc{font-size:11px;color:var(--text2);line-height:1.5;margin-bottom:8px}
+.module-tags{display:flex;flex-wrap:wrap;gap:3px}
+.mtag{font-size:10px;padding:2px 6px;border-radius:4px;background:var(--bg3);color:var(--text3);border:0.5px solid var(--border)}
+.mtag.hi{background:var(--blue-bg);color:var(--blue-dk);border-color:var(--blue-bd)}
+
+/* ── SYSTEM CARDS ── */
+.sys-card{border:0.5px solid var(--border);border-radius:var(--radius);padding:14px 16px;cursor:pointer;transition:all .12s}
+.sys-card:hover{border-color:var(--border2);background:var(--bg2)}
+.sys-card.sel{border:1.5px solid var(--blue);background:var(--blue-bg)}
+.sys-name{font-size:14px;font-weight:500;margin-bottom:3px}
+.sys-desc{font-size:12px;color:var(--text2);line-height:1.5}
+
+/* ── BADGES ── */
+.badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500}
+.badge-blue{background:var(--blue-bg);color:var(--blue-dk)}
+.badge-green{background:var(--green-bg);color:var(--green-dk)}
+.badge-amber{background:var(--amber-bg);color:var(--amber-dk)}
+.badge-red{background:var(--red-bg);color:var(--red-dk)}
+.badge-gray{background:var(--bg3);color:var(--text2);border:0.5px solid var(--border)}
+
+/* ── SCOPE TREE ── */
+.scope-tree{border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px}
+.tree-item{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:0.5px solid var(--border);cursor:pointer;transition:background .1s}
+.tree-item:last-child{border-bottom:none}
+.tree-item:hover{background:var(--bg2)}
+.tree-item.sel{background:var(--blue-bg)}
+.tree-item.i1{padding-left:30px}
+.tree-item.i2{padding-left:48px}
+.tree-arrow{font-size:9px;color:var(--text3);width:12px;flex-shrink:0}
+.tree-chk{width:15px;height:15px;border-radius:3px;border:0.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.tree-chk.on{background:var(--blue);border-color:var(--blue)}
+.tree-chk.on::after{content:'✓';font-size:9px;color:#fff}
+.tree-lbl{font-size:13px;flex:1}
+.tree-code{font-size:10px;color:var(--text3);font-family:monospace}
+
+/* ── REVIEW ROWS ── */
+.rev-row{display:flex;gap:14px;padding:10px 0;border-bottom:0.5px solid var(--border)}
+.rev-row:last-child{border-bottom:none}
+.rev-key{font-size:12px;color:var(--text3);width:140px;flex-shrink:0;padding-top:1px}
+.rev-val{font-size:13px;color:var(--text);flex:1}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:var(--radius);font-size:12px;font-weight:500;border:0.5px solid}
+.pill-blue{background:var(--blue-bg);color:var(--blue-dk);border-color:var(--blue-bd)}
+.pill-mono{background:var(--bg2);color:var(--text);border-color:var(--border2);font-family:monospace}
+.pill-green{background:var(--green-bg);color:var(--green-dk);border-color:var(--green-bd)}
+
+/* ── CALLOUTS ── */
+.callout{border-radius:var(--radius);padding:11px 14px;font-size:12px;line-height:1.6;margin-bottom:12px;border-left:3px solid}
+.callout.info{background:var(--blue-bg);border-color:var(--blue);color:var(--blue-dk)}
+.callout.warn{background:var(--amber-bg);border-color:#EF9F27;color:var(--amber-dk)}
+.callout.danger{background:var(--red-bg);border-color:#E24B4A;color:var(--red-dk)}
+.callout.success{background:var(--green-bg);border-color:#639922;color:var(--green-dk)}
+
+/* ── ACTIONS BAR ── */
+.actions{display:flex;justify-content:space-between;align-items:center;padding-top:14px;margin-top:14px;border-top:0.5px solid var(--border)}
+
+/* ── TABLE ── */
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;padding:8px 12px;border-bottom:0.5px solid var(--border);text-align:left}
+.data-table td{padding:10px 12px;border-bottom:0.5px solid var(--border);color:var(--text);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--bg2)}
+.data-table .mono{font-family:monospace;font-size:12px;color:var(--text2)}
+
+/* ── USER HEADER ── */
+.user-hdr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:0.5px solid var(--border);margin-bottom:16px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--blue);flex-shrink:0}
+.avatar.sm{width:30px;height:30px;font-size:11px}
+.avatar.green{background:var(--green-bg);color:var(--green-dk)}
+.avatar.amber{background:var(--amber-bg);color:var(--amber-dk)}
+.uname{font-size:14px;font-weight:500}
+.umeta{font-size:11px;color:var(--text3)}
+
+/* ── STAT CARDS ── */
+.stat-card{background:var(--bg2);border-radius:var(--radius);padding:14px 16px}
+.stat-num{font-size:26px;font-weight:600;color:var(--text);line-height:1}
+.stat-num.red{color:#A32D2D}
+.stat-num.blue{color:var(--blue)}
+.stat-num.green{color:var(--green-dk)}
+.stat-lbl{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* ── APPROVAL QUEUE ── */
+.queue-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:0.5px solid var(--border);cursor:pointer;transition:background .1s}
+.queue-item:last-child{border-bottom:none}
+.queue-item:hover{background:var(--bg2);margin:0 -12px;padding:12px}
+.qi-meta{flex:1;min-width:0}
+.qi-title{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qi-sub{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── TRAINING ROW ── */
+.tr-row{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg2);border-radius:var(--radius);margin-bottom:5px;font-size:12px}
+.tr-code{font-family:monospace;font-size:11px;color:var(--blue);width:110px;flex-shrink:0}
+.tr-name{flex:1;color:var(--text)}
+
+/* ── RESP TYPE ── */
+.rt-card{border:0.5px solid var(--border);border-radius:var(--radius);padding:12px;cursor:pointer;transition:all .12s;text-align:center}
+.rt-card:hover{background:var(--bg2)}
+.rt-card.sel{border:1.5px solid var(--blue);background:var(--blue-bg)}
+.rt-icon{font-size:20px;margin-bottom:5px}
+.rt-name{font-size:12px;font-weight:500}
+.rt-desc{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* ── LEGACY ACCESS TABLE ── */
+.legacy-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:0.5px solid var(--border);font-size:12px}
+.legacy-row:last-child{border-bottom:none}
+.legacy-row:hover{background:var(--bg2)}
+.lr-module{font-family:monospace;font-size:11px;color:var(--text2);width:70px;flex-shrink:0}
+.lr-scope{font-family:monospace;font-size:11px;color:var(--text3);width:110px;flex-shrink:0}
+.lr-flag{font-size:10px;padding:2px 6px;border-radius:4px;flex-shrink:0}
+
+/* ── EXCEPTION FLOW ── */
+.exc-reason{border:0.5px solid var(--border);border-radius:var(--radius);padding:12px 14px;cursor:pointer;margin-bottom:8px;transition:all .12s}
+.exc-reason:hover{border-color:var(--border2);background:var(--bg2)}
+.exc-reason.sel{border:1.5px solid var(--blue);background:var(--blue-bg)}
+.exc-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.exc-desc{font-size:11px;color:var(--text2)}
+
+/* ── SCOPE MATRIX (exception) ── */
+.scope-matrix{border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px}
+.sm-hdr{display:flex;gap:0;background:var(--bg3);border-bottom:0.5px solid var(--border);font-size:11px;font-weight:600;color:var(--text3)}
+.sm-hdr>div{padding:8px 12px;flex:1;border-right:0.5px solid var(--border)}
+.sm-hdr>div:last-child{border-right:none}
+.sm-row{display:flex;gap:0;border-bottom:0.5px solid var(--border);font-size:12px}
+.sm-row:last-child{border-bottom:none}
+.sm-row:hover{background:var(--bg2)}
+.sm-row>div{padding:9px 12px;flex:1;border-right:0.5px solid var(--border);display:flex;align-items:center}
+.sm-row>div:last-child{border-right:none}
+.sm-module{font-family:monospace;font-size:11px;font-weight:600;color:var(--text)}
+.sm-sel{font-size:11px;font-family:monospace;color:var(--blue-dk)}
+
+/* ── APPROVAL DETAIL ── */
+.approval-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:14px}
+.approval-hdr{padding:14px 18px;background:var(--bg2);border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:12px}
+.approval-body{padding:16px 18px}
+.approval-section{margin-bottom:16px}
+.approval-section:last-child{margin-bottom:0}
+
+/* ── INACTIVITY ── */
+.inact-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:0.5px solid var(--border);font-size:12px;cursor:pointer;transition:background .1s}
+.inact-row:hover{background:var(--bg2)}
+.inact-row.checked .ir-chk{background:var(--blue);border-color:var(--blue)}
+.inact-row.checked .ir-chk::after{content:'✓';font-size:9px;color:#fff}
+.ir-chk{width:15px;height:15px;border-radius:3px;border:0.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ir-user{flex:1;min-width:0}
+.ir-days{font-family:monospace;font-size:11px;color:#A32D2D;width:60px;text-align:right;flex-shrink:0}
+.ir-modules{width:200px;flex-shrink:0}
+.ir-group{font-size:11px;color:var(--text3);width:120px;flex-shrink:0}
+
+/* ── SUCCESS ── */
+.success-screen{text-align:center;padding:40px 20px}
+.success-icon{width:56px;height:56px;border-radius:50%;background:var(--green-bg);border:0.5px solid var(--green-bd);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  .sidebar{display:none}
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-title">UC Davis RAM</div>
+      <div class="logo-sub">Role Access Management · Phase II</div>
+    </div>
+
+    <div class="nav-section">Requests</div>
+    <div class="nav-item active" id="nav-new" onclick="showScreen('new-request')">
+      <span class="ni">＋</span> New request
+    </div>
+    <div class="nav-item" id="nav-queue" onclick="showScreen('approval-queue')">
+      <span class="ni">✓</span> Approval queue
+      <span class="nav-badge">3</span>
+    </div>
+    <div class="nav-item" id="nav-legacy" onclick="showScreen('legacy-access')">
+      <span class="ni">⏳</span> Legacy access
+      <span class="nav-badge" style="background:#854F0B">88</span>
+    </div>
+    <div class="nav-item" id="nav-inactivity" onclick="showScreen('inactivity-cleanup')">
+      <span class="ni">🗑</span> Inactivity cleanup
+      <span class="nav-badge" style="background:#A32D2D">34</span>
+    </div>
+
+    <div class="nav-section">Admin</div>
+    <div class="nav-item" id="nav-personas" onclick="showScreen('persona-catalog')">
+      <span class="ni">◎</span> Persona catalog
+    </div>
+    <div class="nav-item" id="nav-liaisons" onclick="showScreen('liaison-roster')">
+      <span class="ni">👤</span> Liaison roster
+    </div>
+
+    <div class="sidebar-footer">
+      <strong>jslong</strong>
+      Jennifer Long · CAES Liaison
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">New access request</div>
+        <div class="topbar-sub" id="topbar-sub">Cognos reporting · Persona-based provisioning</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm" onclick="showScreen('approval-queue')">Approval queue <span class="badge badge-blue" style="margin-left:4px">3</span></button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ═══════════════════════════════════════════════════════
+           SCREEN: NEW REQUEST  (multi-step)
+           ═══════════════════════════════════════════════════════ -->
+      <div class="screen active" id="screen-new-request">
+
+        <!-- STEP 1: Setup -->
+        <div id="step1" class="">
+          <div id="stepper1" class="stepper">
+            <div class="step-item"><div class="step-dot active">1</div><span class="step-lbl active">Setup</span></div>
+            <div class="step-line"></div>
+            <div class="step-item"><div class="step-dot todo">2</div><span class="step-lbl">Persona</span></div>
+            <div class="step-line"></div>
+            <div class="step-item"><div class="step-dot todo">3</div><span class="step-lbl">Scope</span></div>
+            <div class="step-line"></div>
+            <div class="step-item"><div class="step-dot todo">4</div><span class="step-lbl">Review</span></div>
+          </div>
+
+          <div class="card">
+            <div class="section-label">User & request type</div>
+            <div class="user-hdr">
+              <div class="avatar">SW</div>
+              <div>
+                <div class="uname">Wells, Steven</div>
+                <div class="umeta">IAM: swells · EMPLID: 10241502 · School of Nursing (SUB_DIV=44) · No current access</div>
+              </div>
+              <button class="btn btn-sm" style="margin-left:auto">Change user</button>
+            </div>
+
+            <div class="field-row">
+              <div class="field-label">Request type</div>
+              <div class="grid-3">
+                <div class="rt-card sel" onclick="selRt(this)">
+                  <div class="rt-icon">＋</div>
+                  <div class="rt-name">New access</div>
+                  <div class="rt-desc">Assign persona & scope</div>
+                </div>
+                <div class="rt-card" onclick="selRt(this)">
+                  <div class="rt-icon">↔</div>
+                  <div class="rt-name">Modify access</div>
+                  <div class="rt-desc">Change persona or scope</div>
+                </div>
+                <div class="rt-card" onclick="selRt(this)">
+                  <div class="rt-icon">✕</div>
+                  <div class="rt-name">Remove access</div>
+                  <div class="rt-desc">Deprovision user</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field-label">System</div>
+              <div class="grid-2">
+                <div class="sys-card" id="sys-ucpath" onclick="selSys('ucpath')">
+                  <div class="sys-name">UCPath application</div>
+                  <div class="sys-desc">Transactional access — roles and row security. One scope applies to all roles.</div>
+                  <div style="margin-top:8px"><span class="badge badge-blue">1,706 users</span></div>
+                </div>
+                <div class="sys-card sel" id="sys-cognos" onclick="selSys('cognos')">
+                  <div class="sys-name">Cognos reporting</div>
+                  <div class="sys-desc">UCPath report modules. Persona defines which reports are accessible.</div>
+                  <div style="margin-top:8px"><span class="badge badge-blue">2,415 users</span> <span class="badge badge-gray" style="margin-left:4px">UCPath modules</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <span></span>
+              <button class="btn btn-primary" onclick="goStep(2)">Continue →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Persona -->
+        <div id="step2" style="display:none">
+          <div class="stepper">
+            <div class="step-item"><div class="step-dot done">✓</div><span class="step-lbl done">Setup</span></div>
+            <div class="step-line"></div>
+            <div class="step-item"><div class="step-dot active">2</div><span class="step-lbl active">Persona</span></div>
+            <div class="step-line"></div>
+            <div class="step-item"><div class="step-dot todo">3</div><span class="step-lbl">Scope</span></div>
+            <div class="step-line"></div>
+            <div class="step-item"><div class="step-dot todo">4</div><span class="step-lbl">Review</span></div>
+          </div>
+
+          <div class="card">
+            <div class="section-label">Select persona — Cognos reporting</div>
+            <p style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.6">Each persona bundles the report modules for a specific job function. Select the one that best matches this user's role. Scope is set in the next step.</p>
+
+            <div class="grid-2" id="persona-grid" style="gap:10px;margin-bottom:14px">
+
+              <div class="persona-card" onclick="selPersona(this,'CGN-DEPT-01','Dept GL viewer','Standard departmental finance and GL reporting.','GLI|REF','','')">
+                <div class="pcode">CGN-DEPT-01</div>
+                <div class="pname">Dept GL viewer</div>
+                <div class="pdesc">Standard departmental finance and GL reporting.</div>
+                <div class="module-tags"><span class="mtag">GLI</span><span class="mtag">REF</span></div>
+              </div>
+
+              <div class="persona-card" onclick="selPersona(this,'CGN-DEPT-02','Dept HR coordinator','Full departmental HR — workforce, absence, ePerformance, recruiting.','WFA-STD|ABM|COM|EPER|TAM','DACH-UCDNAME-UCPATH','Legal and Lived Names')">
+                <div class="pcode">CGN-DEPT-02</div>
+                <div class="pname">Dept HR coordinator</div>
+                <div class="pdesc">Full departmental HR — workforce, absence, ePerformance, recruiting.</div>
+                <div class="module-tags"><span class="mtag">WFA-STD</span><span class="mtag">ABM</span><span class="mtag">COM</span><span class="mtag">EPER</span><span class="mtag">TAM</span></div>
+              </div>
+
+              <div class="persona-card" onclick="selPersona(this,'CGN-DEPT-03','Full dept suite','All standard departmental modules — HR + GL combined. For Dean\'s Office and multi-function roles.','WFA-STD|ABM|COM|GLI|EPER|TAM|REF','DACH-UCDNAME-UCPATH','Legal and Lived Names — required for WFA-STD')">
+                <div class="pcode">CGN-DEPT-03</div>
+                <div class="pname">Full dept suite</div>
+                <div class="pdesc">All standard departmental modules — HR + GL combined. Dean's Office / multi-function roles.</div>
+                <div class="module-tags"><span class="mtag">WFA-STD</span><span class="mtag">ABM</span><span class="mtag">COM</span><span class="mtag">GLI</span><span class="mtag">EPER</span><span class="mtag">TAM</span><span class="mtag">REF</span></div>
+              </div>
+
+              <div class="persona-card" onclick="selPersona(this,'CGN-DEPT-04','Reference only','Reference and lookup reports only. Position listings and department codes.','REF','','')">
+                <div class="pcode">CGN-DEPT-04</div>
+                <div class="pname">Reference only</div>
+                <div class="pdesc">Reference and lookup reports only. Position listings and department codes.</div>
+                <div class="module-tags"><span class="mtag">REF</span></div>
+              </div>
+
+              <div class="persona-card" onclick="selPersona(this,'CGN-SC-01','Service channel ops','Full reporting for service channel coordinators. Includes WFA and all HR modules.','WFA-STD|WFA-HR|ABM|COM|GLI|TAM|REF','DACH-UCDNAME-UCPATH','Legal and Lived Names')">
+                <div class="pcode">CGN-SC-01</div>
+                <div class="pname">Service channel ops</div>
+                <div class="pdesc">Full reporting for service channel coordinators. WFA and all HR modules.</div>
+                <div class="module-tags"><span class="mtag">WFA-STD</span><span class="mtag">WFA-HR</span><span class="mtag">ABM</span><span class="mtag">COM</span><span class="mtag">GLI</span><span class="mtag">TAM</span><span class="mtag">REF</span></div>
+              </div>
+
+              <div class="persona-card" onclick="selPersona(this,'CGN-UCDH-01','UCDH operational','UCDH operational reports. DVMED scope only. Non-finance Health System staff.','UCDH-OPS|REF','','')">
+                <div class="pcode">CGN-UCDH-01</div>
+                <div class="pname">UCDH operational</div>
+                <div class="pdesc">UCDH operational reports. DVMED scope only. Non-finance Health System staff.</div>
+                <div class="module-tags"><span class="mtag">UCDH-OPS</span><span class="mtag">REF</span></div>
+              </div>
+
+              <div class="persona-card" onclick="selPersona(this,'CGN-UCDH-02','UCDH GL + ops','Health System operational + GL Integration. DVMED Finance Steward co-approval required.','UCDH-OPS|GLI|REF','','')">
+                <div class="pcode">CGN-UCDH-02</div>
+                <div class="pname">UCDH GL + ops</div>
+                <div class="pdesc">Health System operational + GL Integration. DVMED Finance Steward co-approval required.</div>
+                <div class="module-tags"><span class="mtag">UCDH-OPS</span><span class="mtag">GLI</span><span class="mtag">REF</span></div>
+              </div>
+
+              <div class="persona-card" onclick="selPersona(this,'CGN-CO-01','Central Office — HR','HR functional access. Applies to Central Office HR staff. HR Steward co-approval required.','WFA-STD|WFA-HR|ABM|COM|TAM|REF','DACH-UCDNAME-UCPATH','Legal and Lived Names')">
+                <div class="pcode">CGN-CO-01</div>
+                <div class="pname">Central Office — HR</div>
+                <div class="pdesc">HR functional access for Central Office HR staff. HR Steward co-approval required.</div>
+                <div class="module-tags"><span class="mtag">WFA-STD</span><span class="mtag">WFA-HR</span><span class="mtag">ABM</span><span class="mtag">COM</span><span class="mtag">TAM</span><span class="mtag">REF</span></div>
+              </div>
+
+            </div>
+
+            <div id="training-warn" style="display:none" class="callout warn">
+              <strong style="display:block;margin-bottom:4px">Training required for this persona</strong>
+              <div id="training-detail"></div>
+            </div>
+
+            <div class="actions">
+              <button class="btn" onclick="goStep(1)">← Back</button>
+              <button class="btn btn-primary" id="btn-step2" onclick="goStep(3)" disabled style="opacity:.4">Continue →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Scope -->
+        <div id="step3" style="display:none">
+          <div class="stepper">
+            <div class="step-item"><div class="step-dot done">✓</div><span class="step-lbl done">Setup</span></div>
+            <div class="step-line"></div>
+            <div class="step-item"><div class="step-dot done">✓</div><span class="step-lbl done">Persona</span></div>
+            <div class="step-line"></div>
+            <div class="step-item"><div class="step-dot active">3</div><span class="step-lbl active">Scope</span></div>
+            <div class="step-line"></div>
+            <div class="step-item"><div class="step-dot todo">4</div><span class="step-lbl">Review</span></div>
+          </div>
+
+          <div class="card">
+            <div class="section-label">Confirm org scope</div>
+            <div class="callout info">
+              <strong>Single scope rule:</strong> One org scope applies uniformly to all modules in <span id="scope-persona-label">this persona</span>. Select the largest org unit this user is accountable for. If different modules genuinely require different scopes, use the exception path — this requires secondary approval and heightened recertification.
+            </div>
+
+            <div class="field-label" style="margin-bottom:8px">Select scope</div>
+
+            <div class="scope-tree" id="scope-tree">
+              <div class="tree-item" id="row-dvcmp" onclick="toggleTree('dvcmp')">
+                <span class="tree-arrow" id="arr-dvcmp">▶</span>
+                <div class="tree-chk" id="chk-dvcmp"></div>
+                <span class="tree-lbl">UC Davis Campus (DVCMP)</span>
+                <span class="tree-code">DIV=DVCMP</span>
+              </div>
+              <div id="dvcmp-ch" style="display:none">
+                <div class="tree-item i1" id="row-sub39" onclick="toggleTree('sub39')">
+                  <span class="tree-arrow" id="arr-sub39">▶</span>
+                  <div class="tree-chk" id="chk-sub39"></div>
+                  <span class="tree-lbl">Letters &amp; Science</span>
+                  <span class="tree-code">SUB_DIV=39</span>
+                </div>
+                <div id="sub39-ch" style="display:none">
+                  <div class="tree-item i2" onclick="selectScope('dept39000','L&S Dean\'s Office','DEPT=39000')"><span class="tree-arrow" style="visibility:hidden"></span><div class="tree-chk" id="chk-dept39000"></div><span class="tree-lbl">L&amp;S Dean's Office</span><span class="tree-code">DEPT=39000</span></div>
+                  <div class="tree-item i2" onclick="selectScope('dept39010','L&S Humanities','DEPT=39010')"><span class="tree-arrow" style="visibility:hidden"></span><div class="tree-chk" id="chk-dept39010"></div><span class="tree-lbl">L&amp;S Humanities</span><span class="tree-code">DEPT=39010</span></div>
+                </div>
+                <div class="tree-item i1 sel" id="row-sub44" onclick="selectScope('sub44','School of Nursing','SUB_DIV=44')">
+                  <span class="tree-arrow" id="arr-sub44">▶</span>
+                  <div class="tree-chk on" id="chk-sub44"></div>
+                  <span class="tree-lbl" style="font-weight:500">School of Nursing</span>
+                  <span class="tree-code">SUB_DIV=44</span>
+                </div>
+                <div class="tree-item i1" id="row-sub43" onclick="toggleTree('sub43')">
+                  <span class="tree-arrow" id="arr-sub43">▶</span>
+                  <div class="tree-chk" id="chk-sub43"></div>
+                  <span class="tree-lbl">School of Medicine</span>
+                  <span class="tree-code">SUB_DIV=43</span>
+                </div>
+                <div id="sub43-ch" style="display:none">
+                  <div class="tree-item i2" onclick="selectScope('dept43000','SOM Dean\'s Office','DEPT=43000')"><span class="tree-arrow" style="visibility:hidden"></span><div class="tree-chk" id="chk-dept43000"></div><span class="tree-lbl">SOM Dean's Office</span><span class="tree-code">DEPT=43000</span></div>
+                  <div class="tree-item i2" onclick="selectScope('dept43010','SOM Basic Science','DEPT=43010')"><span class="tree-arrow" style="visibility:hidden"></span><div class="tree-chk" id="chk-dept43010"></div><span class="tree-lbl">SOM Basic Science</span><span class="tree-code">DEPT=43010</span></div>
+                </div>
+                <div class="tree-item i1" onclick="selectScope('sub45','Engineering','SUB_DIV=45')"><span class="tree-arrow" style="visibility:hidden"></span><div class="tree-chk" id="chk-sub45"></div><span class="tree-lbl">Engineering</span><span class="tree-code">SUB_DIV=45</span></div>
+                <div class="tree-item i1" onclick="selectScope('sub46','CAES','SUB_DIV=46')"><span class="tree-arrow" style="visibility:hidden"></span><div class="tree-chk" id="chk-sub46"></div><span class="tree-lbl">CAES</span><span class="tree-code">SUB_DIV=46</span></div>
+              </div>
+              <div class="tree-item" id="row-dvmed" onclick="toggleTree('dvmed')">
+                <span class="tree-arrow" id="arr-dvmed">▶</span>
+                <div class="tree-chk" id="chk-dvmed"></div>
+                <span class="tree-lbl">UC Davis Medical Center (DVMED)</span>
+                <span class="tree-code">DIV=DVMED</span>
+              </div>
+              <div id="dvmed-ch" style="display:none">
+                <div class="tree-item i1" onclick="selectScope('dvmed-fin','DVMED Finance','DIV=DVMED (Finance Steward required)')"><span class="tree-arrow" style="visibility:hidden"></span><div class="tree-chk" id="chk-dvmed-fin"></div><span class="tree-lbl">DVMED — Finance access</span><span class="tree-code" style="color:#A32D2D">Requires Finance Steward</span></div>
+              </div>
+            </div>
+
+            <div id="scope-selected-box" class="callout success">
+              Selected: <strong style="font-family:monospace" id="scope-code-display">SUB_DIV=44</strong> — <span id="scope-name-display">School of Nursing</span>. Applies uniformly to all modules.
+            </div>
+
+            <div style="margin-top:6px">
+              <button class="btn btn-sm" onclick="showScreen('exception-flow');updateNav('none')">Need different scope per module? → Exception path</button>
+            </div>
+
+            <div class="actions">
+              <button class="btn" onclick="goStep(2)">← Back</button>
+              <button class="btn btn-primary" onclick="goStep(4)">Continue →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: Review -->
+        <div id="step4" style="display:none">
+          <div class="stepper">
+            <div class="step-item"><div class="step-dot done">✓</div><span class="step-lbl done">Setup</span></div>
+            <div class="step-line"></div>
+            <div class="step-item"><div class="step-dot done">✓</div><span class="step-lbl done">Persona</span></div>
+            <div class="step-line"></div>
+            <div class="step-item"><div class="step-dot done">✓</div><span class="step-lbl done">Scope</span></div>
+            <div class="step-line"></div>
+            <div class="step-item"><div class="step-dot active">4</div><span class="step-lbl active">Review</span></div>
+          </div>
+
+          <div class="card">
+            <div class="section-label">Review & submit</div>
+
+            <div class="rev-row">
+              <span class="rev-key">User</span>
+              <div class="rev-val"><strong>Wells, Steven</strong> <span class="mono" style="margin-left:6px">swells</span><br><span style="font-size:11px;color:var(--text3)">School of Nursing · No existing access</span></div>
+            </div>
+            <div class="rev-row">
+              <span class="rev-key">System</span>
+              <div class="rev-val">Cognos reporting — UCPath modules</div>
+            </div>
+            <div class="rev-row">
+              <span class="rev-key">Persona</span>
+              <div class="rev-val">
+                <span class="pill pill-blue" id="rev-persona-pill">CGN-DEPT-02 · Dept HR coordinator</span>
+                <div class="module-tags" id="rev-module-tags" style="margin-top:6px"><span class="mtag">WFA-STD</span><span class="mtag">ABM</span><span class="mtag">COM</span><span class="mtag">EPER</span><span class="mtag">TAM</span></div>
+              </div>
+            </div>
+            <div class="rev-row">
+              <span class="rev-key">Org scope</span>
+              <div class="rev-val">
+                <span class="pill pill-mono" id="rev-scope-pill">SUB_DIV=44</span>
+                <div style="font-size:11px;color:var(--text3);margin-top:4px" id="rev-scope-name">School of Nursing · Uniform across all modules</div>
+              </div>
+            </div>
+            <div class="rev-row">
+              <span class="rev-key">Approval routing</span>
+              <div class="rev-val" style="font-size:12px;line-height:2">
+                <span class="badge badge-blue">1st: Jennifer Long (CAES Liaison)</span>
+                <span style="color:var(--text3);margin:0 6px">→</span>
+                <span class="badge badge-gray">2nd: ESS / STR review</span>
+              </div>
+            </div>
+            <div class="rev-row">
+              <span class="rev-key">Training check</span>
+              <div class="rev-val" id="rev-training">
+                <div class="tr-row"><span class="tr-code">UCDGEN201</span><span class="tr-name">Funding Entry &amp; Updates</span><span class="badge badge-green" style="margin-left:auto">Completed</span></div>
+                <div class="tr-row"><span class="tr-code">DACH-UCDNAME-UCPATH</span><span class="tr-name">Legal and Lived Names</span><span class="badge badge-amber" style="margin-left:auto">Pending — blocks provisioning</span></div>
+              </div>
+            </div>
+            <div class="rev-row">
+              <span class="rev-key">Existing access</span>
+              <div class="rev-val"><span style="font-size:12px;color:var(--text3)">None — clean new provisioning</span></div>
+            </div>
+
+            <div class="field-row" style="margin-top:14px">
+              <label class="field-label">Business justification</label>
+              <textarea placeholder="Describe the business need. Why does this user require this persona and scope?">School of Nursing HR coordinator covering all workforce, absence, and performance reporting for SON faculty and staff. Reports to Director of Admin Operations.</textarea>
+            </div>
+
+            <div class="actions">
+              <button class="btn" onclick="goStep(3)">← Back</button>
+              <div style="display:flex;gap:8px">
+                <button class="btn" onclick="showScreen('approval-queue');updateNav('nav-queue')">Preview approval view</button>
+                <button class="btn btn-primary" onclick="showScreen('req-success');updateNav('none')">Submit request</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /screen new-request -->
+
+      <!-- ═══════════════════════════════════════════════════════
+           SCREEN: SUCCESS
+           ═══════════════════════════════════════════════════════ -->
+      <div class="screen" id="screen-req-success">
+        <div class="success-screen">
+          <div class="success-icon">✓</div>
+          <p style="font-size:18px;font-weight:500;margin-bottom:8px">Request submitted</p>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:24px;max-width:400px;margin-left:auto;margin-right:auto;line-height:1.6">REQ-2026-04471 · Routed to Jennifer Long (CAES Liaison) for approval. Training gate: DACH-UCDNAME-UCPATH must complete before provisioning.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="showScreen('new-request');goStep(1);updateNav('nav-new')">New request</button>
+            <button class="btn" onclick="showScreen('approval-queue');updateNav('nav-queue')">View approval queue</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           SCREEN: APPROVAL QUEUE (Liaison view)
+           ═══════════════════════════════════════════════════════ -->
+      <div class="screen" id="screen-approval-queue">
+
+        <div class="grid-4" style="margin-bottom:18px">
+          <div class="stat-card"><div class="stat-num blue">3</div><div class="stat-lbl">Awaiting my approval</div></div>
+          <div class="stat-card"><div class="stat-num">12</div><div class="stat-lbl">Approved this month</div></div>
+          <div class="stat-card"><div class="stat-num red">1</div><div class="stat-lbl">Pending training gate</div></div>
+          <div class="stat-card"><div class="stat-num">88</div><div class="stat-lbl">Active users in my groups</div></div>
+        </div>
+
+        <!-- Request card 1 -->
+        <div class="approval-card">
+          <div class="approval-hdr">
+            <div class="avatar sm">NL</div>
+            <div>
+              <div style="font-size:13px;font-weight:500">Lewis, Nephi → Vasquez, Maria</div>
+              <div style="font-size:11px;color:var(--text3)">REQ-2026-04468 · Submitted 2 hours ago · Cognos reporting</div>
+            </div>
+            <div style="margin-left:auto;display:flex;gap:6px">
+              <span class="badge badge-amber">Awaiting approval</span>
+            </div>
+          </div>
+          <div class="approval-body">
+            <div class="grid-2" style="gap:16px">
+              <div>
+                <div class="approval-section">
+                  <div class="section-label" style="margin-bottom:8px">Request details</div>
+                  <div class="rev-row" style="padding:6px 0"><span class="rev-key" style="width:100px">Persona</span><div class="rev-val"><span class="pill pill-blue">CGN-DEPT-01 · Dept GL viewer</span></div></div>
+                  <div class="rev-row" style="padding:6px 0"><span class="rev-key" style="width:100px">Scope</span><div class="rev-val"><span class="pill pill-mono">SUB_DIV=46 (CAES)</span></div></div>
+                  <div class="rev-row" style="padding:6px 0"><span class="rev-key" style="width:100px">Modules</span><div class="rev-val"><div class="module-tags"><span class="mtag">GLI</span><span class="mtag">REF</span></div></div></div>
+                  <div class="rev-row" style="padding:6px 0;border:none"><span class="rev-key" style="width:100px">Training</span><div class="rev-val"><span class="badge badge-green">All complete</span></div></div>
+                </div>
+                <div class="approval-section">
+                  <div class="section-label" style="margin-bottom:6px">Justification</div>
+                  <p style="font-size:12px;color:var(--text2);line-height:1.6">New CAES departmental finance coordinator. Needs GL and reference access for budget reporting and position lookup for their unit.</p>
+                </div>
+              </div>
+              <div>
+                <div class="approval-section">
+                  <div class="section-label" style="margin-bottom:8px">Current access</div>
+                  <p style="font-size:12px;color:var(--text3)">No existing access</p>
+                </div>
+                <div class="approval-section">
+                  <div class="section-label" style="margin-bottom:8px">Liaison action</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="btn btn-primary btn-sm">Approve</button>
+                    <button class="btn btn-sm" style="color:var(--red-dk);border-color:var(--red-bd)">Deny</button>
+                    <button class="btn btn-sm">Modify scope</button>
+                    <button class="btn btn-sm">Route to STR</button>
+                  </div>
+                  <div style="margin-top:10px">
+                    <label class="field-label">Comments (optional)</label>
+                    <textarea style="min-height:56px;font-size:12px" placeholder="Add a comment for the requester or ESS team..."></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Request card 2 -->
+        <div class="approval-card">
+          <div class="approval-hdr">
+            <div class="avatar sm amber">JK</div>
+            <div>
+              <div style="font-size:13px;font-weight:500">Kohl, Janelle → Park, David</div>
+              <div style="font-size:11px;color:var(--text3)">REQ-2026-04465 · Submitted yesterday · Cognos reporting</div>
+            </div>
+            <div style="margin-left:auto">
+              <span class="badge badge-amber">Awaiting approval</span>
+            </div>
+          </div>
+          <div class="approval-body">
+            <div class="grid-2" style="gap:16px">
+              <div>
+                <div class="approval-section">
+                  <div class="section-label" style="margin-bottom:8px">Request details</div>
+                  <div class="rev-row" style="padding:6px 0"><span class="rev-key" style="width:100px">Persona</span><div class="rev-val"><span class="pill pill-blue">CGN-DEPT-03 · Full dept suite</span></div></div>
+                  <div class="rev-row" style="padding:6px 0"><span class="rev-key" style="width:100px">Scope</span><div class="rev-val"><span class="pill pill-mono">SUB_DIV=46 (CAES)</span></div></div>
+                  <div class="rev-row" style="padding:6px 0;border:none"><span class="rev-key" style="width:100px">Training</span><div class="rev-val"><span class="badge badge-amber">DACH-UCDNAME-UCPATH pending</span></div></div>
+                </div>
+                <div class="approval-section">
+                  <div class="section-label" style="margin-bottom:6px">Justification</div>
+                  <p style="font-size:12px;color:var(--text2);line-height:1.6">CAES Dean's Office analyst. Covers workforce, payroll distribution, and GL reporting for all CAES units.</p>
+                </div>
+              </div>
+              <div>
+                <div class="callout warn" style="font-size:12px;margin-bottom:10px">
+                  <strong>Note:</strong> CGN-DEPT-03 includes EPER (ePerformance). Confirm Dean/AVC sign-off has been obtained for CAES before approving.
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn btn-primary btn-sm">Approve</button>
+                  <button class="btn btn-sm" style="color:var(--red-dk);border-color:var(--red-bd)">Deny</button>
+                  <button class="btn btn-sm">Downgrade persona</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Request card 3 -->
+        <div class="approval-card">
+          <div class="approval-hdr">
+            <div class="avatar sm green">SW</div>
+            <div>
+              <div style="font-size:13px;font-weight:500">Wells, Steven (just submitted)</div>
+              <div style="font-size:11px;color:var(--text3)">REQ-2026-04471 · Just now · Cognos reporting</div>
+            </div>
+            <div style="margin-left:auto">
+              <span class="badge badge-amber">Awaiting approval</span>
+            </div>
+          </div>
+          <div class="approval-body">
+            <div class="rev-row" style="padding:6px 0"><span class="rev-key" style="width:100px">Persona</span><div class="rev-val"><span class="pill pill-blue">CGN-DEPT-02 · Dept HR coordinator</span></div></div>
+            <div class="rev-row" style="padding:6px 0;border:none"><span class="rev-key" style="width:100px">Scope</span><div class="rev-val"><span class="pill pill-mono">SUB_DIV=44 (SON)</span></div></div>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <button class="btn btn-primary btn-sm">Approve</button>
+              <button class="btn btn-sm" style="color:var(--red-dk);border-color:var(--red-bd)">Deny</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /approval-queue -->
+
+      <!-- ═══════════════════════════════════════════════════════
+           SCREEN: LEGACY ACCESS
+           ═══════════════════════════════════════════════════════ -->
+      <div class="screen" id="screen-legacy-access">
+
+        <div class="callout warn" style="margin-bottom:16px">
+          <strong>Legacy access — frozen for new additions.</strong> These users have pre-existing access that predates the persona model. Existing access is preserved and read-only. To modify, remove, or add access, a new persona-based request must be submitted — this forces remapping to the new model.
+        </div>
+
+        <div class="grid-4" style="margin-bottom:18px">
+          <div class="stat-card"><div class="stat-num red">88</div><div class="stat-lbl">Legacy users (my groups)</div></div>
+          <div class="stat-card"><div class="stat-num">34</div><div class="stat-lbl">Inactive 400+ days</div></div>
+          <div class="stat-card"><div class="stat-num amber" style="color:#854F0B">12</div><div class="stat-lbl">Cannot be certified</div></div>
+          <div class="stat-card"><div class="stat-num green" style="color:var(--green-dk)">23</div><div class="stat-lbl">Ready to remap</div></div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:14px">
+            <div class="section-label" style="margin-bottom:0">Legacy users — CAES group</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-sm">Export list</button>
+              <button class="btn btn-sm btn-danger">Bulk deprovision selected</button>
+            </div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:30px"><input type="checkbox"></th>
+                <th>User</th>
+                <th>IAM ID</th>
+                <th>Current modules</th>
+                <th>Scope</th>
+                <th>Last active</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td><strong>Alvarez, Rosa</strong></td>
+                <td class="mono">ralvarez</td>
+                <td><div class="module-tags"><span class="mtag">GLI</span><span class="mtag">WFA-STD</span><span class="mtag">REF</span></div></td>
+                <td class="mono">SUB_DIV=46</td>
+                <td style="font-size:12px">Mar 1, 2026</td>
+                <td><span class="badge badge-amber">Remappable → CGN-DEPT-03</span></td>
+                <td style="white-space:nowrap">
+                  <button class="btn btn-sm btn-primary" onclick="showScreen('new-request');goStep(2);updateNav('nav-new')">Remap</button>
+                  <button class="btn btn-sm" style="margin-left:4px;color:var(--red-dk);border-color:var(--red-bd)">Remove</button>
+                </td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" checked></td>
+                <td><strong>Chen, Michael</strong></td>
+                <td class="mono">mchen</td>
+                <td><div class="module-tags"><span class="mtag">GLI</span><span class="mtag">WFA-STD</span><span class="mtag">UCDH-OPS</span><span class="mtag">PYR</span><span class="mtag">REF</span></div></td>
+                <td class="mono">DVCMP+DVMED</td>
+                <td style="font-size:12px;color:#A32D2D">Aug 12, 2024</td>
+                <td><span class="badge badge-red">Inactive 589 days</span></td>
+                <td style="white-space:nowrap">
+                  <button class="btn btn-sm btn-danger">Deprovision</button>
+                </td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" checked></td>
+                <td><strong>Diaz, Carmen</strong></td>
+                <td class="mono">cdiaz</td>
+                <td><div class="module-tags"><span class="mtag">GLI</span><span class="mtag">ABM</span><span class="mtag">COM</span><span class="mtag">TAM</span><span class="mtag">WFA-STD</span><span class="mtag">EPER</span><span class="mtag">REF</span></div></td>
+                <td class="mono">DVCMP (multiple)</td>
+                <td style="font-size:12px;color:#A32D2D">Sep 3, 2024</td>
+                <td><span class="badge badge-red">Inactive 567 days</span></td>
+                <td style="white-space:nowrap">
+                  <button class="btn btn-sm btn-danger">Deprovision</button>
+                </td>
+              </tr>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td><strong>Evans, Patrick</strong></td>
+                <td class="mono">pevans</td>
+                <td><div class="module-tags"><span class="mtag">REF</span><span class="mtag">GLI</span></div></td>
+                <td class="mono">SUB_DIV=46</td>
+                <td style="font-size:12px">Feb 14, 2026</td>
+                <td><span class="badge badge-green">Remappable → CGN-DEPT-01</span></td>
+                <td style="white-space:nowrap">
+                  <button class="btn btn-sm btn-primary" onclick="showScreen('new-request');goStep(2);updateNav('nav-new')">Remap</button>
+                  <button class="btn btn-sm" style="margin-left:4px">View detail</button>
+                </td>
+              </tr>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td><strong>Garcia, Isabel</strong></td>
+                <td class="mono">igarcia</td>
+                <td><div class="module-tags"><span class="mtag">GLI</span><span class="mtag">PYR</span><span class="mtag">WFA-STD</span><span class="mtag">WFA-HR</span><span class="mtag">ABM</span><span class="mtag">COM</span><span class="mtag">TAM</span><span class="mtag">EPER</span><span class="mtag">REF</span><span class="mtag">AUD</span></div></td>
+                <td class="mono">DVCMP+DVMED</td>
+                <td style="font-size:12px">Mar 10, 2026</td>
+                <td><span class="badge badge-red">Cannot certify — 10+ modules, cross-div</span></td>
+                <td style="white-space:nowrap">
+                  <button class="btn btn-sm">Investigate</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           SCREEN: INACTIVITY CLEANUP
+           ═══════════════════════════════════════════════════════ -->
+      <div class="screen" id="screen-inactivity-cleanup">
+
+        <div class="callout danger" style="margin-bottom:16px">
+          <strong>400-day inactivity threshold.</strong> These users have not accessed Cognos or UCPath in 400+ days. Proposed action: deprovision. Review and confirm — each user's liaison must approve the deprovision.
+        </div>
+
+        <div class="grid-4" style="margin-bottom:18px">
+          <div class="stat-card"><div class="stat-num red">34</div><div class="stat-lbl">Users over threshold</div></div>
+          <div class="stat-card"><div class="stat-num">641</div><div class="stat-lbl">Avg days inactive</div></div>
+          <div class="stat-card"><div class="stat-num">12</div><div class="stat-lbl">Selected for removal</div></div>
+          <div class="stat-card"><div class="stat-num">189</div><div class="stat-lbl">Access rows to be removed</div></div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:14px">
+            <div class="section-label" style="margin-bottom:0">Inactive users — all my groups</div>
+            <div style="display:flex;gap:8px">
+              <select style="width:auto;font-size:12px;padding:5px 8px">
+                <option>All groups</option>
+                <option>CAES</option>
+                <option>DiSSC</option>
+              </select>
+              <button class="btn btn-sm btn-danger">Deprovision selected (12)</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;padding:8px 12px;background:var(--bg3);border-radius:var(--radius);margin-bottom:10px;font-size:11px;font-weight:600;color:var(--text3)">
+            <div style="width:15px;flex-shrink:0"></div>
+            <div style="flex:1">User</div>
+            <div style="width:60px;text-align:right">Days inactive</div>
+            <div style="width:200px">Current modules</div>
+            <div style="width:120px">Group</div>
+            <div style="width:80px">Action</div>
+          </div>
+
+          <div class="inact-row checked" onclick="toggleCheck(this)">
+            <div class="ir-chk"></div>
+            <div class="ir-user"><strong>Barker, James</strong> <span class="mono" style="margin-left:6px;font-size:11px">jbarker</span></div>
+            <div class="ir-days">589</div>
+            <div class="ir-modules"><div class="module-tags"><span class="mtag">GLI</span><span class="mtag">REF</span></div></div>
+            <div class="ir-group">CAES</div>
+            <div><button class="btn btn-sm btn-danger" style="font-size:11px">Remove</button></div>
+          </div>
+          <div class="inact-row checked" onclick="toggleCheck(this)">
+            <div class="ir-chk"></div>
+            <div class="ir-user"><strong>Castillo, Laura</strong> <span class="mono" style="margin-left:6px;font-size:11px">lcastillo</span></div>
+            <div class="ir-days">712</div>
+            <div class="ir-modules"><div class="module-tags"><span class="mtag">WFA-STD</span><span class="mtag">GLI</span><span class="mtag">REF</span></div></div>
+            <div class="ir-group">CAES</div>
+            <div><button class="btn btn-sm btn-danger" style="font-size:11px">Remove</button></div>
+          </div>
+          <div class="inact-row" onclick="toggleCheck(this)">
+            <div class="ir-chk"></div>
+            <div class="ir-user"><strong>Park, Sung-Min</strong> <span class="mono" style="margin-left:6px;font-size:11px">sminpark</span> <span class="badge badge-amber" style="margin-left:6px;font-size:10px">Separation flag</span></div>
+            <div class="ir-days">428</div>
+            <div class="ir-modules"><div class="module-tags"><span class="mtag">GLI</span><span class="mtag">ABM</span><span class="mtag">COM</span></div></div>
+            <div class="ir-group">DiSSC</div>
+            <div><button class="btn btn-sm btn-danger" style="font-size:11px">Remove</button></div>
+          </div>
+          <div class="inact-row" onclick="toggleCheck(this)">
+            <div class="ir-chk"></div>
+            <div class="ir-user"><strong>Torres, Ana</strong> <span class="mono" style="margin-left:6px;font-size:11px">atorres</span></div>
+            <div class="ir-days">445</div>
+            <div class="ir-modules"><div class="module-tags"><span class="mtag">REF</span></div></div>
+            <div class="ir-group">CAES</div>
+            <div><button class="btn btn-sm btn-danger" style="font-size:11px">Remove</button></div>
+          </div>
+          <div class="inact-row checked" onclick="toggleCheck(this)">
+            <div class="ir-chk"></div>
+            <div class="ir-user"><strong>Wilson, Robert</strong> <span class="mono" style="margin-left:6px;font-size:11px">rwilson</span></div>
+            <div class="ir-days">824</div>
+            <div class="ir-modules"><div class="module-tags"><span class="mtag">GLI</span><span class="mtag">WFA-STD</span><span class="mtag">PYR</span><span class="mtag">REF</span><span class="mtag">EPER</span></div></div>
+            <div class="ir-group">CAES</div>
+            <div><button class="btn btn-sm btn-danger" style="font-size:11px">Remove</button></div>
+          </div>
+
+          <div style="padding:10px 12px;font-size:12px;color:var(--text3);border-top:0.5px solid var(--border);margin-top:4px">
+            Showing 5 of 34 users over 400-day threshold. <a href="#">View all</a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           SCREEN: EXCEPTION FLOW
+           ═══════════════════════════════════════════════════════ -->
+      <div class="screen" id="screen-exception-flow">
+
+        <div class="callout danger" style="margin-bottom:16px">
+          <strong>Exception path — elevated approval required.</strong> You are requesting a configuration where different modules need different org scopes. This requires: (1) documented justification, (2) Security Committee secondary approval, (3) 6-month recertification (vs annual for standard requests).
+        </div>
+
+        <div class="card" style="margin-bottom:14px">
+          <div class="section-label">Reason for exception</div>
+          <div class="exc-reason sel" onclick="selExc(this)">
+            <div class="exc-title">Cross-school research role</div>
+            <div class="exc-desc">User's role spans two academic units — e.g. SOM GL liaison who also covers SON for a shared grant.</div>
+          </div>
+          <div class="exc-reason" onclick="selExc(this)">
+            <div class="exc-title">Interim / acting appointment</div>
+            <div class="exc-desc">Temporary coverage of a second unit. Exception expires when interim ends.</div>
+          </div>
+          <div class="exc-reason" onclick="selExc(this)">
+            <div class="exc-title">System-level or audit function</div>
+            <div class="exc-desc">Role requires cross-division visibility by function (e.g. internal audit, security admin).</div>
+          </div>
+          <div class="exc-reason" onclick="selExc(this)">
+            <div class="exc-title">Other — requires justification</div>
+            <div class="exc-desc">Provide written justification. Security Committee will evaluate.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-label">Per-module scope assignment</div>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.6">Assign a scope to each module individually. Divergent scopes are highlighted. All divergences are displayed to the approver.</p>
+
+          <div class="scope-matrix">
+            <div class="sm-hdr">
+              <div>Module</div>
+              <div>Scope</div>
+              <div>Scope title</div>
+              <div>Flag</div>
+            </div>
+            <div class="sm-row">
+              <div><span class="sm-module">WFA-STD</span></div>
+              <div><select style="font-size:12px;padding:4px 6px;width:140px"><option>SUB_DIV=43 (SOM)</option><option>SUB_DIV=44 (SON)</option><option>DIV=DVCMP</option></select></div>
+              <div class="sm-sel">School of Medicine</div>
+              <div><span class="badge badge-blue">Standard</span></div>
+            </div>
+            <div class="sm-row" style="background:var(--amber-bg)">
+              <div><span class="sm-module">GLI</span></div>
+              <div><select style="font-size:12px;padding:4px 6px;width:140px"><option>SUB_DIV=44 (SON)</option><option>SUB_DIV=43 (SOM)</option><option>DIV=DVCMP</option></select></div>
+              <div class="sm-sel" style="color:var(--amber-dk)">School of Nursing</div>
+              <div><span class="badge badge-amber">Diverges from base scope</span></div>
+            </div>
+            <div class="sm-row">
+              <div><span class="sm-module">ABM</span></div>
+              <div><select style="font-size:12px;padding:4px 6px;width:140px"><option>SUB_DIV=43 (SOM)</option><option>SUB_DIV=44 (SON)</option></select></div>
+              <div class="sm-sel">School of Medicine</div>
+              <div><span class="badge badge-blue">Standard</span></div>
+            </div>
+            <div class="sm-row">
+              <div><span class="sm-module">COM</span></div>
+              <div><select style="font-size:12px;padding:4px 6px;width:140px"><option>SUB_DIV=43 (SOM)</option><option>SUB_DIV=44 (SON)</option></select></div>
+              <div class="sm-sel">School of Medicine</div>
+              <div><span class="badge badge-blue">Standard</span></div>
+            </div>
+            <div class="sm-row">
+              <div><span class="sm-module">REF</span></div>
+              <div><select style="font-size:12px;padding:4px 6px;width:140px"><option>SUB_DIV=43 (SOM)</option><option>DIV=DVCMP</option></select></div>
+              <div class="sm-sel">School of Medicine</div>
+              <div><span class="badge badge-blue">Standard</span></div>
+            </div>
+          </div>
+
+          <div class="callout warn">
+            <strong>1 divergent scope detected.</strong> GLI is assigned to SUB_DIV=44 (SON) while all other modules use SUB_DIV=43 (SOM). This request will route to the Security Committee for approval. Recertification cycle: 6 months.
+          </div>
+
+          <div style="margin-top:10px">
+            <label class="field-label">Written justification (required for exception)</label>
+            <textarea placeholder="Explain why this user requires different scopes for different modules. Be specific about the business function requiring each scope.">Cross-school research grant GL liaison — PI is in SOM but grant funds are administered through SON. GL scope must cover SON for financial reporting while all HR/workforce reporting remains SOM-scoped.</textarea>
+          </div>
+
+          <div class="actions">
+            <button class="btn" onclick="showScreen('new-request');goStep(3);updateNav('nav-new')">← Back to standard scope</button>
+            <button class="btn btn-primary" onclick="showScreen('req-success');updateNav('none')">Submit exception request → SC review</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           SCREEN: PERSONA CATALOG
+           ═══════════════════════════════════════════════════════ -->
+      <div class="screen" id="screen-persona-catalog">
+
+        <div class="grid-4" style="margin-bottom:18px">
+          <div class="stat-card"><div class="stat-num blue">16</div><div class="stat-lbl">Cognos personas</div></div>
+          <div class="stat-card"><div class="stat-num">14</div><div class="stat-lbl">UCPath personas</div></div>
+          <div class="stat-card"><div class="stat-num">3</div><div class="stat-lbl">Add-on modules</div></div>
+          <div class="stat-card"><div class="stat-num">2,415</div><div class="stat-lbl">Cognos users mapped</div></div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:14px">
+            <div class="section-label" style="margin-bottom:0">Cognos personas</div>
+            <div style="display:flex;gap:8px">
+              <select style="width:auto;font-size:12px;padding:5px 8px">
+                <option>All groups</option>
+                <option>Dept GL/HRBP</option>
+                <option>Service Channel</option>
+                <option>Central Office</option>
+                <option>UCD Health</option>
+              </select>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Modules</th>
+                <th>Training required</th>
+                <th>Approver</th>
+                <th>Users</th>
+                <th>Sensitivity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">CGN-DEPT-01</td><td>Dept GL viewer</td><td><div class="module-tags"><span class="mtag">GLI</span><span class="mtag">REF</span></div></td><td style="font-size:12px;color:var(--text3)">None</td><td style="font-size:12px">Liaison</td><td>189</td><td><span class="badge badge-green">Standard</span></td></tr>
+              <tr><td class="mono">CGN-DEPT-02</td><td>Dept HR coordinator</td><td><div class="module-tags"><span class="mtag">WFA-STD</span><span class="mtag">ABM</span><span class="mtag">COM</span><span class="mtag">EPER</span><span class="mtag">TAM</span></div></td><td style="font-size:12px">DACH-UCDNAME-UCPATH</td><td style="font-size:12px">Liaison</td><td>214</td><td><span class="badge badge-amber">Elevated</span></td></tr>
+              <tr><td class="mono">CGN-DEPT-03</td><td>Full dept suite</td><td><div class="module-tags"><span class="mtag">WFA-STD</span><span class="mtag">ABM</span><span class="mtag">COM</span><span class="mtag">GLI</span><span class="mtag">EPER</span><span class="mtag">TAM</span><span class="mtag">REF</span></div></td><td style="font-size:12px">DACH-UCDNAME-UCPATH</td><td style="font-size:12px">Liaison + Dean/AVC (EPER)</td><td>177</td><td><span class="badge badge-amber">Elevated</span></td></tr>
+              <tr><td class="mono">CGN-DEPT-04</td><td>Reference only</td><td><div class="module-tags"><span class="mtag">REF</span></div></td><td style="font-size:12px;color:var(--text3)">None</td><td style="font-size:12px">Liaison</td><td>105</td><td><span class="badge badge-green">Standard</span></td></tr>
+              <tr><td class="mono">CGN-SC-01</td><td>Service channel ops</td><td><div class="module-tags"><span class="mtag">WFA-STD</span><span class="mtag">WFA-HR</span><span class="mtag">ABM</span><span class="mtag">COM</span><span class="mtag">GLI</span><span class="mtag">TAM</span><span class="mtag">REF</span></div></td><td style="font-size:12px">DACH-UCDNAME-UCPATH</td><td style="font-size:12px">Liaison + HR Steward</td><td>142</td><td><span class="badge badge-red">Restricted</span></td></tr>
+              <tr><td class="mono">CGN-CO-01</td><td>Central Office — HR</td><td><div class="module-tags"><span class="mtag">WFA-HR</span><span class="mtag">ABM</span><span class="mtag">COM</span><span class="mtag">TAM</span><span class="mtag">REF</span></div></td><td style="font-size:12px">DACH-UCDNAME-UCPATH</td><td style="font-size:12px">Liaison + HR Steward</td><td>67</td><td><span class="badge badge-red">Restricted</span></td></tr>
+              <tr><td class="mono">CGN-CO-02</td><td>Central Office — Payroll</td><td><div class="module-tags"><span class="mtag">PYR</span><span class="mtag">WFA-STD</span><span class="mtag">REF</span></div></td><td style="font-size:12px">UCDGEN201 + DACH-UCDNAME</td><td style="font-size:12px">Liaison + Payroll Steward</td><td>34</td><td><span class="badge badge-red">Restricted</span></td></tr>
+              <tr><td class="mono">CGN-UCDH-01</td><td>UCDH operational</td><td><div class="module-tags"><span class="mtag">UCDH-OPS</span><span class="mtag">REF</span></div></td><td style="font-size:12px;color:var(--text3)">None</td><td style="font-size:12px">Liaison (DVMED)</td><td>163</td><td><span class="badge badge-green">Standard</span></td></tr>
+              <tr><td class="mono">CGN-UCDH-02</td><td>UCDH GL + ops</td><td><div class="module-tags"><span class="mtag">UCDH-OPS</span><span class="mtag">GLI</span><span class="mtag">REF</span></div></td><td style="font-size:12px;color:var(--text3)">None</td><td style="font-size:12px">Liaison + DVMED Finance Steward</td><td>88</td><td><span class="badge badge-amber">Elevated</span></td></tr>
+              <tr><td class="mono">CGN-AUD-01</td><td>Audit / security</td><td><div class="module-tags"><span class="mtag">AUD</span><span class="mtag">WFA-STD</span><span class="mtag">GLI</span><span class="mtag">PYR</span><span class="mtag">REF</span></div></td><td style="font-size:12px">DACH-UCDNAME-UCPATH</td><td style="font-size:12px">Liaison + SC</td><td>37</td><td><span class="badge badge-red">Restricted</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           SCREEN: LIAISON ROSTER
+           ═══════════════════════════════════════════════════════ -->
+      <div class="screen" id="screen-liaison-roster">
+
+        <div class="grid-4" style="margin-bottom:18px">
+          <div class="stat-card"><div class="stat-num">88</div><div class="stat-lbl">Total liaisons</div></div>
+          <div class="stat-card"><div class="stat-num">46</div><div class="stat-lbl">Liaison groups</div></div>
+          <div class="stat-card"><div class="stat-num red">6</div><div class="stat-lbl">No Cognos access</div></div>
+          <div class="stat-card"><div class="stat-num amber" style="color:#854F0B">2</div><div class="stat-lbl">Scope unconfirmed</div></div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:14px">
+            <div class="section-label" style="margin-bottom:0">Liaison roster — v5 (source: UCPath website Feb 12, 2026)</div>
+            <div style="display:flex;gap:8px">
+              <select style="width:auto;font-size:12px;padding:5px 8px">
+                <option>All group types</option>
+                <option>Dept GL/HRBP</option>
+                <option>Service Channel</option>
+                <option>Central Office</option>
+                <option>UCD Health</option>
+              </select>
+              <button class="btn btn-sm">Export</button>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Group type</th>
+                <th>Liaison group</th>
+                <th>Liaison name</th>
+                <th>IAM ID</th>
+                <th>Scope</th>
+                <th>Cognos access</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Dept GL/HRBP</td><td>CAES</td><td><strong>Long, Jennifer</strong></td><td class="mono">jslong</td><td class="mono" style="font-size:11px">SUB_DIV=46</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td>Dept GL/HRBP</td><td>CAES</td><td>Kohl, Janelle M</td><td class="mono">ttantta</td><td class="mono" style="font-size:11px">SUB_DIV=46</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td>Dept GL/HRBP</td><td>CAES</td><td>Lewis, Nephi</td><td class="mono">ndlewis</td><td class="mono" style="font-size:11px">SUB_DIV=46</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td>Dept GL/HRBP</td><td>CAES</td><td>Tanguay, Shannon</td><td class="mono">tanguay</td><td class="mono" style="font-size:11px">SUB_DIV=46</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td>Dept GL/HRBP</td><td>School of Nursing</td><td>Evans, Holly</td><td class="mono">hevans</td><td class="mono" style="font-size:11px">SUB_DIV=44</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td>Dept GL/HRBP</td><td>School of Nursing</td><td>Wells, Steven</td><td class="mono">swells</td><td class="mono" style="font-size:11px">SUB_DIV=44</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td>Dept GL/HRBP</td><td>Student Affairs</td><td>Gill, Lorna</td><td class="mono">lgill</td><td class="mono" style="font-size:11px">SUB_DIV=...</td><td><span class="badge badge-red">NO</span></td><td><span class="badge badge-amber">Action needed</span></td></tr>
+              <tr><td>Dept GL/HRBP</td><td>Student Affairs</td><td>Wilson, Monica</td><td class="mono">mwilson</td><td class="mono" style="font-size:11px">SUB_DIV=...</td><td><span class="badge badge-red">NO</span></td><td><span class="badge badge-amber">Action needed</span></td></tr>
+              <tr><td>Service Channel</td><td>AUSS-C</td><td>Nguyen, Nikki</td><td class="mono">nrnguyen</td><td class="mono" style="font-size:11px">SUB_DIV=91?</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-amber">Scope unconfirmed</span></td></tr>
+              <tr><td>Service Channel</td><td>AUSS-C</td><td>Wilson, Audra</td><td class="mono">auwilson</td><td class="mono" style="font-size:11px">SUB_DIV=91?</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-amber">Scope unconfirmed</span></td></tr>
+              <tr><td>Central Office</td><td>ITX</td><td>Allen, Walter</td><td class="mono">wjallen</td><td class="mono" style="font-size:11px">Central</td><td><span class="badge badge-red">NO</span></td><td><span class="badge badge-amber">Action needed</span></td></tr>
+              <tr><td>Central Office</td><td>Compliance</td><td>Lilliedoll, Wendy</td><td class="mono">wlillie</td><td class="mono" style="font-size:11px">Central</td><td><span class="badge badge-red">NO</span></td><td><span class="badge badge-amber">Action needed</span></td></tr>
+            </tbody>
+          </table>
+          <div style="padding:10px 12px;font-size:12px;color:var(--text3);border-top:0.5px solid var(--border)">
+            Showing 12 of 88 liaisons. <a href="#">View all</a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+var curPersonaData={id:'CGN-DEPT-02',name:'Dept HR coordinator',modules:'WFA-STD|ABM|COM|EPER|TAM'};
+var curScopeData={code:'SUB_DIV=44',name:'School of Nursing'};
+var treeExpanded={dvcmp:false,sub39:false,sub43:false,dvmed:false};
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});
+  var el=document.getElementById('screen-'+id);
+  if(el) el.classList.add('active');
+  var titles={
+    'new-request':'New access request',
+    'req-success':'Request submitted',
+    'approval-queue':'Approval queue',
+    'legacy-access':'Legacy access',
+    'inactivity-cleanup':'Inactivity cleanup',
+    'exception-flow':'Exception path — multi-scope',
+    'persona-catalog':'Persona catalog',
+    'liaison-roster':'Liaison roster'
+  };
+  var subs={
+    'new-request':'Cognos reporting · Persona-based provisioning',
+    'req-success':'REQ-2026-04471 submitted',
+    'approval-queue':'3 requests awaiting your approval',
+    'legacy-access':'Pre-persona access — frozen for additions',
+    'inactivity-cleanup':'400-day threshold · 34 users flagged',
+    'exception-flow':'Multi-scope assignment · SC approval required',
+    'persona-catalog':'16 Cognos personas · 14 UCPath personas',
+    'liaison-roster':'88 liaisons · 46 groups · v5 (Feb 12, 2026)'
+  };
+  document.getElementById('topbar-title').textContent=titles[id]||id;
+  document.getElementById('topbar-sub').textContent=subs[id]||'';
+}
+
+function updateNav(activeId){
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active')});
+  if(activeId&&activeId!=='none'){
+    var el=document.getElementById(activeId);
+    if(el) el.classList.add('active');
+  }
+}
+
+function goStep(n){
+  for(var i=1;i<=4;i++){
+    document.getElementById('step'+i).style.display=(i===n)?'block':'none';
+  }
+}
+
+function selSys(sys){
+  document.getElementById('sys-ucpath').classList.toggle('sel',sys==='ucpath');
+  document.getElementById('sys-cognos').classList.toggle('sel',sys==='cognos');
+}
+
+function selRt(el){
+  document.querySelectorAll('.rt-card').forEach(function(c){c.classList.remove('sel')});
+  el.classList.add('sel');
+}
+
+function selPersona(el,id,name,desc,modules,trainCode,trainName){
+  document.querySelectorAll('.persona-card').forEach(function(c){c.classList.remove('sel')});
+  el.classList.add('sel');
+  curPersonaData={id:id,name:name,modules:modules};
+  var btn=document.getElementById('btn-step2');
+  btn.disabled=false; btn.style.opacity='1';
+  var warn=document.getElementById('training-warn');
+  var td=document.getElementById('training-detail');
+  if(trainCode){
+    warn.style.display='block';
+    td.innerHTML='<div class="tr-row" style="margin-top:4px"><span class="tr-code">'+trainCode+'</span><span class="tr-name">'+trainName+'</span></div>';
+  } else {
+    warn.style.display='none';
+  }
+  document.getElementById('scope-persona-label').textContent=id+' ('+name+')';
+  var pill=document.getElementById('rev-persona-pill');
+  if(pill) pill.textContent=id+' · '+name;
+  var mt=document.getElementById('rev-module-tags');
+  if(mt){
+    mt.innerHTML='';
+    modules.split('|').forEach(function(m){
+      var s=document.createElement('span');s.className='mtag';s.textContent=m;mt.appendChild(s);
+    });
+  }
+}
+
+function toggleTree(id){
+  treeExpanded[id]=!treeExpanded[id];
+  var ch=document.getElementById(id+'-ch');
+  var arr=document.getElementById('arr-'+id);
+  if(ch) ch.style.display=treeExpanded[id]?'block':'none';
+  if(arr) arr.textContent=treeExpanded[id]?'▼':'▶';
+  if(id==='dvcmp'&&treeExpanded[id]&&!treeExpanded.sub44init){
+    treeExpanded.sub44init=true;
+  }
+}
+
+function selectScope(id,name,code){
+  document.querySelectorAll('.tree-item').forEach(function(i){i.classList.remove('sel')});
+  document.querySelectorAll('.tree-chk').forEach(function(c){c.classList.remove('on')});
+  var row=document.getElementById('row-'+id);
+  var chk=document.getElementById('chk-'+id);
+  if(row) row.classList.add('sel');
+  if(chk) chk.classList.add('on');
+  curScopeData={code:code,name:name};
+  var box=document.getElementById('scope-selected-box');
+  box.innerHTML='Selected: <strong style="font-family:monospace">'+code+'</strong> — '+name+'. Applies uniformly to all modules.';
+  var sp=document.getElementById('rev-scope-pill');
+  if(sp) sp.textContent=code;
+  var sn=document.getElementById('rev-scope-name');
+  if(sn) sn.textContent=name+' · Uniform across all modules';
+}
+
+function selExc(el){
+  document.querySelectorAll('.exc-reason').forEach(function(e){e.classList.remove('sel')});
+  el.classList.add('sel');
+}
+
+function toggleCheck(row){
+  row.classList.toggle('checked');
+}
+
+toggleTree('dvcmp');
+</script>
+</body>
+</html>
